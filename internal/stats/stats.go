@@ -98,7 +98,11 @@ func Compute(doc *ast.Document, rt RuntimeOptions) Stats {
 				w := countWords(plainText(n.Content))
 				s.TotalWords += w
 			case *ast.Song:
-				s.Songs++
+				// A song that runs across headings is counted once, at its
+				// first part.
+				if !n.Continued {
+					s.Songs++
+				}
 				walk(n.Content)
 			case *ast.VerseBlock:
 				for _, line := range n.Lines {

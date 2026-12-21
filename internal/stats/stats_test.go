@@ -228,3 +228,31 @@ func TestRuntimeNegativePauseClamped(t *testing.T) {
 		t.Errorf("minutes = %v, want 1.0", got.Minutes)
 	}
 }
+
+func TestComputeSongAcrossScenes(t *testing.T) {
+	src := `# Play
+
+## ACT I
+
+### SCENE 1
+
+SONG: Test
+
+ALICE
+  First part.
+
+### SCENE 2
+
+ALICE
+  Second part.
+
+SONG END
+`
+	s := compute(t, src)
+	if s.Songs != 1 {
+		t.Errorf("Songs = %d, want 1 (a song across scenes is one song)", s.Songs)
+	}
+	if s.Lines != 2 {
+		t.Errorf("Lines = %d, want 2", s.Lines)
+	}
+}

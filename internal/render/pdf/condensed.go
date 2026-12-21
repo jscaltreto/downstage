@@ -606,6 +606,9 @@ func (r *condensedRenderer) BeginSong(song *ast.Song) error {
 	if song.Title != "" {
 		header += ": " + song.Title
 	}
+	if song.Continued {
+		header += " (CONT'D)"
+	}
 
 	r.setStyle("B")
 	r.centeredText(header)
@@ -614,8 +617,11 @@ func (r *condensedRenderer) BeginSong(song *ast.Song) error {
 	return nil
 }
 
-func (r *condensedRenderer) EndSong(_ *ast.Song) error {
+func (r *condensedRenderer) EndSong(song *ast.Song) error {
 	r.resetBodyBlockState()
+	if song.Continues {
+		return nil
+	}
 	r.pdf.Ln(r.lineHeight / 2)
 	r.setStyle("B")
 	r.centeredText("SONG END")

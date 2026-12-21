@@ -478,6 +478,9 @@ func (r *pdfRenderer) BeginSong(song *ast.Song) error {
 	if song.Title != "" {
 		header += ": " + song.Title
 	}
+	if song.Continued {
+		header += " (CONT'D)"
+	}
 
 	r.setStyle("B")
 	r.centeredText(header)
@@ -488,11 +491,13 @@ func (r *pdfRenderer) BeginSong(song *ast.Song) error {
 
 func (r *pdfRenderer) EndSong(song *ast.Song) error {
 	r.resetBodyBlockState()
-	r.pdf.Ln(r.lineHeight / 2)
-	r.setStyle("B")
-	r.centeredText("SONG END")
-	r.setStyle("")
-	r.pdf.Ln(r.lineHeight)
+	if !song.Continues {
+		r.pdf.Ln(r.lineHeight / 2)
+		r.setStyle("B")
+		r.centeredText("SONG END")
+		r.setStyle("")
+		r.pdf.Ln(r.lineHeight)
+	}
 	r.markChangeEnd(song)
 	r.recordBlockEnd(song)
 	return nil

@@ -103,7 +103,7 @@ func fingerprintCallout(c *ast.Callout) string {
 
 func fingerprintSong(s *ast.Song, canonName func(string) string) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "song|%s|%s\n", canonText(s.Number), canonText(s.Title))
+	fmt.Fprintf(h, "song|%s|%s|%t|%t\n", canonText(s.Number), canonText(s.Title), s.Continued, s.Continues)
 	for _, child := range s.Content {
 		fmt.Fprintf(h, "child|%s\n", childFingerprint(child, canonName))
 	}
