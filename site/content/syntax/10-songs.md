@@ -18,7 +18,8 @@ code: |-
 Songs wrap a block of theatrical content between `SONG` and `SONG END`.
 
 Numbering and titles are optional. The contents can include dialogue, verse,
-and stage directions.
+and stage directions. Inside a song, lines indented as verse are sung and lines
+that are not indented are spoken.
 
 A song ends at `SONG END`, not at the end of its scene, so a number that plays
 across a scene change can carry on past the next act or scene heading.

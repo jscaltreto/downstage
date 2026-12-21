@@ -478,7 +478,7 @@ A song begins with a `SONG` marker on its own line:
 
 ### Song Content
 
-Songs can contain dialogue (characters singing), verse, and stage directions:
+Songs can contain dialogue, verse, and stage directions. Inside a song, dialogue indented as verse is sung, and dialogue that is not indented is spoken, so a number can carry spoken lines between its sung ones:
 
 ```
 SONG 1: The Stagehand's Lament
@@ -488,11 +488,16 @@ JIM
   behind the curtain, close at hand.
 
 HENRY
+Places, everyone. That's us.
+
+HENRY
   And when the crowd gives its applause,
   we take no bow, we get no cause.
 
 SONG END
 ```
+
+Here Jim's and Henry's verse lines are sung and Henry's "Places, everyone" is spoken. Outside a song, indentation marks verse only and says nothing about singing.
 
 Songs can appear within scenes or directly in the body.
 
