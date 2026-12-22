@@ -1347,3 +1347,247 @@ To be or not to be.`
 	findDialogue(doc.Body, &dlg)
 	assert.Nil(t, dlg, "a lowercase annotation must not turn the line into a cue")
 }
+
+func TestSongAcrossScenes(t *testing.T) {
+	input := `# Play
+
+## ACT I
+
+### SCENE 1
+
+SONG 7: Baskets
+
+ALICE
+  Baskets for the needy
+
+> The scene changes.
+
+### SCENE 2
+
+BOB
+  Baskets for the poor
+
+### SCENE 3
+
+> Lights up.
+
+ALICE
+  And a little more
+
+SONG END
+
+BOB
+Done.`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	var songs []*ast.Song
+	var scenes []*ast.Section
+	ast.Walk(visitFunc(func(n ast.Node) {
+		switch v := n.(type) {
+		case *ast.Song:
+			songs = append(songs, v)
+		case *ast.Section:
+			if v.Kind == ast.SectionScene {
+				scenes = append(scenes, v)
+			}
+		}
+	}), doc)
+
+	require.Len(t, songs, 3)
+	require.Len(t, scenes, 3)
+	for i, s := range songs {
+		assert.Equal(t, "7", s.Number, "part %d", i)
+		assert.Equal(t, "Baskets", s.Title, "part %d", i)
+		assert.Same(t, s, scenes[i].Children[0].(*ast.Song), "part %d belongs to scene %d", i, i+1)
+	}
+
+	assert.False(t, songs[0].ContinuedFromPrevious)
+	assert.True(t, songs[0].ContinuesInNext)
+	assert.True(t, songs[1].ContinuedFromPrevious)
+	assert.True(t, songs[1].ContinuesInNext)
+	assert.True(t, songs[2].ContinuedFromPrevious)
+	assert.False(t, songs[2].ContinuesInNext)
+
+	assert.Len(t, songs[0].Content, 2, "dialogue and the direction before the heading")
+	assert.Len(t, songs[1].Content, 1)
+	assert.Len(t, songs[2].Content, 2, "the direction after the heading is inside the song")
+	assert.Zero(t, songs[0].EndRange())
+	assert.Zero(t, songs[1].EndRange())
+	assert.NotZero(t, songs[2].EndRange())
+
+	// The dialogue after SONG END is outside the song.
+	require.Len(t, scenes[2].Children, 2)
+	_, ok := scenes[2].Children[1].(*ast.Dialogue)
+	assert.True(t, ok)
+}
+
+func TestSongDoesNotRunIntoNextAct(t *testing.T) {
+	tests := map[string]string{
+		"act heading ends the song's scene": `# Play
+
+## ACT I
+
+### SCENE 1
+
+SONG: Finale
+
+ALICE
+  End of the act
+
+## ACT II
+
+### SCENE 1
+
+BOB
+Spoken.`,
+		"act heading follows an empty scene": `# Play
+
+## ACT I
+
+### SCENE 1
+
+SONG: Finale
+
+ALICE
+  End of the act
+
+### SCENE 2
+
+## ACT II
+
+### SCENE 1
+
+BOB
+Spoken.`,
+	}
+
+	for name, input := range tests {
+		t.Run(name, func(t *testing.T) {
+			doc, errs := Parse([]byte(input))
+			require.Len(t, errs, 1)
+			assert.Equal(t, "unterminated SONG block", errs[0].Message)
+			assert.Equal(t, 6, errs[0].Range.Start.Line, "reported at the SONG marker")
+
+			var songs []*ast.Song
+			ast.Walk(visitFunc(func(n ast.Node) {
+				if s, ok := n.(*ast.Song); ok {
+					songs = append(songs, s)
+				}
+			}), doc)
+			require.Len(t, songs, 1, "the next act does not continue the song")
+			assert.False(t, songs[0].ContinuesInNext)
+		})
+	}
+}
+
+func TestSongAcrossH2Scenes(t *testing.T) {
+	input := `# Play
+
+## SCENE 1
+
+SONG 1
+
+ALICE
+  La
+
+## SCENE 2
+
+ALICE
+  La
+
+SONG END`
+
+	_, errs := Parse([]byte(input))
+	require.Empty(t, errs, "a ## heading that is a scene does not end the song")
+}
+
+func TestSongEndRightAfterHeading(t *testing.T) {
+	input := `# Play
+
+### SCENE 1
+
+SONG 1
+
+ALICE
+  La
+
+### SCENE 2
+
+SONG END
+
+BOB
+Spoken.`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	var songs []*ast.Song
+	ast.Walk(visitFunc(func(n ast.Node) {
+		if s, ok := n.(*ast.Song); ok {
+			songs = append(songs, s)
+		}
+	}), doc)
+	require.Len(t, songs, 2)
+	assert.Empty(t, songs[1].Content)
+	assert.NotZero(t, songs[1].EndRange())
+}
+
+func TestSongUnterminatedAcrossScenes(t *testing.T) {
+	input := `# Play
+
+### SCENE 1
+
+SONG 1
+
+ALICE
+  La
+
+### SCENE 2
+
+BOB
+  Still singing, with no end.`
+
+	_, errs := Parse([]byte(input))
+	require.Len(t, errs, 1)
+	assert.Equal(t, "unterminated SONG block", errs[0].Message)
+	assert.Equal(t, 4, errs[0].Range.Start.Line, "reported at the SONG marker")
+}
+
+func TestSongDoesNotRunIntoNextPlay(t *testing.T) {
+	input := `# First
+
+### SCENE 1
+
+SONG 1
+
+ALICE
+  La
+
+### SCENE 2
+
+ALICE
+  La
+
+# Second
+
+BOB
+Spoken.`
+
+	doc, errs := Parse([]byte(input))
+	require.Len(t, errs, 1)
+	assert.Equal(t, "unterminated SONG block", errs[0].Message)
+
+	second := doc.Body[1].(*ast.Section)
+	_, ok := second.Children[0].(*ast.Dialogue)
+	assert.True(t, ok, "the next play does not continue the song")
+}
+
+// visitFunc adapts a function to ast.Visitor, visiting every node.
+type visitFunc func(ast.Node)
+
+func (f visitFunc) Visit(n ast.Node) ast.Visitor {
+	f(n)
+	return f
+}

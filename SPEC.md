@@ -478,7 +478,7 @@ A song begins with a `SONG` marker on its own line:
 
 ### Song Content
 
-Songs can contain dialogue (characters singing), verse, and stage directions:
+Songs can contain dialogue, verse, and stage directions. Inside a song, dialogue indented as verse is sung, and dialogue that is not indented is spoken, so a number can carry spoken lines between its sung ones:
 
 ```
 SONG 1: The Stagehand's Lament
@@ -488,13 +488,47 @@ JIM
   behind the curtain, close at hand.
 
 HENRY
+Places, everyone. That's us.
+
+HENRY
   And when the crowd gives its applause,
   we take no bow, we get no cause.
 
 SONG END
 ```
 
+Here Jim's and Henry's verse lines are sung and Henry's "Places, everyone" is spoken. Outside a song, indentation marks verse only and says nothing about singing.
+
 Songs can appear within scenes or directly in the body.
+
+### Songs Across Scenes
+
+A song ends at `SONG END`, not at the end of its scene. When a scene heading comes before `SONG END`, the song carries on into the next scene, and everything there up to `SONG END` (dialogue, verse, stage directions) is part of the same song:
+
+```
+### SCENE 7
+
+SONG 7: Baskets for the Needy
+
+REVEREND HOPKINS
+  BASKETS FOR THE NEEDY
+
+### SCENE 7A
+
+> The CHURCH LADIES tie bows on baskets.
+
+BETTY
+  BASKETS FOR THE POOR
+
+SONG END
+```
+
+Rules:
+
+- A song may run across any number of scene headings.
+- A song does not run across an act heading or a top-level `#` heading. A song still open there, or at the end of the file, is unterminated. A number that returns in a later act is a new song with its own `SONG` marker.
+- In the AST the song is one `Song` node per section it touches, each with the song's number and title. Every part but the last has `ContinuesInNext` set and no end range; every part but the first has `ContinuedFromPrevious` set.
+- Renderers show the song's header once more at each continued part, marked `(CONT'D)`, and show `SONG END` only at the end of the last part. Statistics count the song once.
 
 ## 11. Inline Formatting
 

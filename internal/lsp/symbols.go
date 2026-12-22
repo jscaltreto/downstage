@@ -170,13 +170,21 @@ func songSymbolName(s *ast.Song) string {
 		return "Song"
 	}
 
+	suffix := " (song)"
+	if s.ContinuedFromPrevious {
+		suffix = " (song, cont'd)"
+	}
+
 	if s.Title != "" {
-		return s.Title + " (song)"
+		return s.Title + suffix
 	}
 
 	if s.Number != "" {
-		return "Song " + s.Number + " (song)"
+		return "Song " + s.Number + suffix
 	}
 
+	if s.ContinuedFromPrevious {
+		return "Song (cont'd)"
+	}
 	return "Song"
 }

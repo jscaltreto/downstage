@@ -492,13 +492,18 @@ func (r *htmlRenderer) BeginSong(song *ast.Song) error {
 	if song.Title != "" {
 		header += ": " + song.Title
 	}
+	if song.ContinuedFromPrevious {
+		header += " (CONT'D)"
+	}
 
 	fmt.Fprintf(&r.buf, "<h4>%s</h4>\n", html.EscapeString(header))
 	return nil
 }
 
-func (r *htmlRenderer) EndSong(_ *ast.Song) error {
-	r.buf.WriteString("<p class=\"downstage-song-end\">SONG END</p>\n")
+func (r *htmlRenderer) EndSong(song *ast.Song) error {
+	if !song.ContinuesInNext {
+		r.buf.WriteString("<p class=\"downstage-song-end\">SONG END</p>\n")
+	}
 	r.buf.WriteString("</div>\n")
 	return nil
 }

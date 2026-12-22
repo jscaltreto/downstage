@@ -422,12 +422,24 @@ func (c *Callout) nodeType() string       { return "Callout" }
 var _ Node = (*Song)(nil)
 
 // Song represents a song section.
+//
+// A song may run across scene headings within an act: it ends at SONG END,
+// not at the end of its scene. Such a song is one Song node per section it
+// touches. The first part has ContinuesInNext set, the last part has
+// ContinuedFromPrevious set, and any part between them has both. Only the
+// last part has an end range. Every part carries the song's Number and Title.
 type Song struct {
-	Number   string
-	Title    string
-	Content  []Node
-	Range    token.Range
-	endRange token.Range
+	Number  string
+	Title   string
+	Content []Node
+	// ContinuedFromPrevious is true when this part carries on a song that began before
+	// a heading.
+	ContinuedFromPrevious bool `json:",omitempty"`
+	// ContinuesInNext is true when the song carries on past the next heading, so
+	// this part has no SONG END of its own.
+	ContinuesInNext bool `json:",omitempty"`
+	Range           token.Range
+	endRange        token.Range
 }
 
 func (s *Song) NodeRange() token.Range { return s.Range }

@@ -1322,3 +1322,27 @@ func TestRenderDialogueWithCueAnnotation(t *testing.T) {
 
 	assert.Contains(t, out, "<p class=\"downstage-character\">HAMLET (V.O.)</p>")
 }
+
+func TestRender_SongAcrossScenes(t *testing.T) {
+	line := func(text string) *ast.Dialogue {
+		return &ast.Dialogue{
+			Character: "HAMLET",
+			Lines: []ast.DialogueLine{
+				{Content: []ast.Inline{&ast.TextNode{Value: text}}},
+			},
+		}
+	}
+	doc := &ast.Document{
+		Body: []ast.Node{
+			&ast.Song{Number: "1", Title: "Evening Song", ContinuesInNext: true, Content: []ast.Node{line("First part.")}},
+			&ast.Song{Number: "1", Title: "Evening Song", ContinuedFromPrevious: true, Content: []ast.Node{line("Second part.")}},
+		},
+	}
+	out := renderHTML(t, doc)
+
+	assert.Contains(t, out, "<h4>SONG 1: Evening Song</h4>")
+	assert.Contains(t, out, "<h4>SONG 1: Evening Song (CONT&#39;D)</h4>")
+	end := "<p class=\"downstage-song-end\">"
+	assert.Equal(t, 1, strings.Count(out, end), "only the last part ends the song")
+	assert.Less(t, strings.Index(out, "Second part."), strings.Index(out, end))
+}
