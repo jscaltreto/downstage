@@ -478,7 +478,7 @@ func (r *pdfRenderer) BeginSong(song *ast.Song) error {
 	if song.Title != "" {
 		header += ": " + song.Title
 	}
-	if song.Continued {
+	if song.ContinuedFromPrevious {
 		header += " (CONT'D)"
 	}
 
@@ -491,7 +491,7 @@ func (r *pdfRenderer) BeginSong(song *ast.Song) error {
 
 func (r *pdfRenderer) EndSong(song *ast.Song) error {
 	r.resetBodyBlockState()
-	if !song.Continues {
+	if !song.ContinuesInNext {
 		r.pdf.Ln(r.lineHeight / 2)
 		r.setStyle("B")
 		r.centeredText("SONG END")

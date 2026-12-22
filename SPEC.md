@@ -527,7 +527,7 @@ Rules:
 
 - A song may run across any number of scene headings.
 - A song does not run across an act heading or a top-level `#` heading. A song still open there, or at the end of the file, is unterminated. A number that returns in a later act is a new song with its own `SONG` marker.
-- In the AST the song is one `Song` node per section it touches, each with the song's number and title. Every part but the last has `Continues` set and no end range; every part but the first has `Continued` set.
+- In the AST the song is one `Song` node per section it touches, each with the song's number and title. Every part but the last has `ContinuesInNext` set and no end range; every part but the first has `ContinuedFromPrevious` set.
 - Renderers show the song's header once more at each continued part, marked `(CONT'D)`, and show `SONG END` only at the end of the last part. Statistics count the song once.
 
 ## 11. Inline Formatting

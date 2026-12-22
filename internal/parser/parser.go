@@ -1240,10 +1240,10 @@ func (p *parser) parseSongContinuation() *ast.Song {
 	p.openSong = nil
 
 	song := &ast.Song{
-		Number:    prev.Number,
-		Title:     prev.Title,
-		Continued: true,
-		Range:     p.peek().Range,
+		Number:                prev.Number,
+		Title:                 prev.Title,
+		ContinuedFromPrevious: true,
+		Range:                 p.peek().Range,
 	}
 	p.parseSongContent(song, start)
 	return song
@@ -1278,7 +1278,7 @@ func (p *parser) parseSongContent(song *ast.Song, start token.Range) {
 		song.SetEndRange(endTok.Range)
 		song.Range.End = endTok.Range.End
 	case p.atAny(token.HeadingH2, token.HeadingH3) && !p.atActHeading():
-		song.Continues = true
+		song.ContinuesInNext = true
 		if n := len(song.Content); n > 0 {
 			song.Range.End = song.Content[n-1].NodeRange().End
 		}
@@ -1306,7 +1306,7 @@ func (p *parser) closeOpenSong() {
 		return
 	}
 	p.addError("unterminated SONG block", p.openSongStart)
-	p.openSong.Continues = false
+	p.openSong.ContinuesInNext = false
 	p.openSong = nil
 }
 

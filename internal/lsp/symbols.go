@@ -171,7 +171,7 @@ func songSymbolName(s *ast.Song) string {
 	}
 
 	suffix := " (song)"
-	if s.Continued {
+	if s.ContinuedFromPrevious {
 		suffix = " (song, cont'd)"
 	}
 
@@ -183,7 +183,7 @@ func songSymbolName(s *ast.Song) string {
 		return "Song " + s.Number + suffix
 	}
 
-	if s.Continued {
+	if s.ContinuedFromPrevious {
 		return "Song (cont'd)"
 	}
 	return "Song"

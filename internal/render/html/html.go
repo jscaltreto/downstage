@@ -492,7 +492,7 @@ func (r *htmlRenderer) BeginSong(song *ast.Song) error {
 	if song.Title != "" {
 		header += ": " + song.Title
 	}
-	if song.Continued {
+	if song.ContinuedFromPrevious {
 		header += " (CONT'D)"
 	}
 
@@ -501,7 +501,7 @@ func (r *htmlRenderer) BeginSong(song *ast.Song) error {
 }
 
 func (r *htmlRenderer) EndSong(song *ast.Song) error {
-	if !song.Continues {
+	if !song.ContinuesInNext {
 		r.buf.WriteString("<p class=\"downstage-song-end\">SONG END</p>\n")
 	}
 	r.buf.WriteString("</div>\n")

@@ -100,7 +100,7 @@ func Compute(doc *ast.Document, rt RuntimeOptions) Stats {
 			case *ast.Song:
 				// A song that runs across headings is counted once, at its
 				// first part.
-				if !n.Continued {
+				if !n.ContinuedFromPrevious {
 					s.Songs++
 				}
 				walk(n.Content)

@@ -1403,12 +1403,12 @@ Done.`
 		assert.Same(t, s, scenes[i].Children[0].(*ast.Song), "part %d belongs to scene %d", i, i+1)
 	}
 
-	assert.False(t, songs[0].Continued)
-	assert.True(t, songs[0].Continues)
-	assert.True(t, songs[1].Continued)
-	assert.True(t, songs[1].Continues)
-	assert.True(t, songs[2].Continued)
-	assert.False(t, songs[2].Continues)
+	assert.False(t, songs[0].ContinuedFromPrevious)
+	assert.True(t, songs[0].ContinuesInNext)
+	assert.True(t, songs[1].ContinuedFromPrevious)
+	assert.True(t, songs[1].ContinuesInNext)
+	assert.True(t, songs[2].ContinuedFromPrevious)
+	assert.False(t, songs[2].ContinuesInNext)
 
 	assert.Len(t, songs[0].Content, 2, "dialogue and the direction before the heading")
 	assert.Len(t, songs[1].Content, 1)
@@ -1477,7 +1477,7 @@ Spoken.`,
 				}
 			}), doc)
 			require.Len(t, songs, 1, "the next act does not continue the song")
-			assert.False(t, songs[0].Continues)
+			assert.False(t, songs[0].ContinuesInNext)
 		})
 	}
 }

@@ -1334,8 +1334,8 @@ func TestRender_SongAcrossScenes(t *testing.T) {
 	}
 	doc := &ast.Document{
 		Body: []ast.Node{
-			&ast.Song{Number: "1", Title: "Evening Song", Continues: true, Content: []ast.Node{line("First part.")}},
-			&ast.Song{Number: "1", Title: "Evening Song", Continued: true, Content: []ast.Node{line("Second part.")}},
+			&ast.Song{Number: "1", Title: "Evening Song", ContinuesInNext: true, Content: []ast.Node{line("First part.")}},
+			&ast.Song{Number: "1", Title: "Evening Song", ContinuedFromPrevious: true, Content: []ast.Node{line("Second part.")}},
 		},
 	}
 	out := renderHTML(t, doc)
