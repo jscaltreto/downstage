@@ -503,7 +503,7 @@ Songs can appear within scenes or directly in the body.
 
 ### Songs Across Scenes
 
-A song ends at `SONG END`, not at the end of its scene. When an act or scene heading comes before `SONG END`, the song carries on into the next section, and everything there up to `SONG END` (dialogue, verse, stage directions) is part of the same song:
+A song ends at `SONG END`, not at the end of its scene. When a scene heading comes before `SONG END`, the song carries on into the next scene, and everything there up to `SONG END` (dialogue, verse, stage directions) is part of the same song:
 
 ```
 ### SCENE 7
@@ -525,8 +525,8 @@ SONG END
 
 Rules:
 
-- A song may run across any number of act and scene headings.
-- A song does not run across a top-level `#` heading. A song still open there, or at the end of the file, is unterminated.
+- A song may run across any number of scene headings.
+- A song does not run across an act heading or a top-level `#` heading. A song still open there, or at the end of the file, is unterminated. A number that returns in a later act is a new song with its own `SONG` marker.
 - In the AST the song is one `Song` node per section it touches, each with the song's number and title. Every part but the last has `Continues` set and no end range; every part but the first has `Continued` set.
 - Renderers show the song's header once more at each continued part, marked `(CONT'D)`, and show `SONG END` only at the end of the last part. Statistics count the song once.
 

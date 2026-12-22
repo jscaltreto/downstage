@@ -423,8 +423,8 @@ var _ Node = (*Song)(nil)
 
 // Song represents a song section.
 //
-// A song may run across act and scene headings: it ends at SONG END, not at
-// the end of its section. Such a song is one Song node per section it
+// A song may run across scene headings within an act: it ends at SONG END,
+// not at the end of its scene. Such a song is one Song node per section it
 // touches. The first part has Continues set, each later part has Continued
 // set, and only the last part has an end range. Every part carries the
 // song's Number and Title.

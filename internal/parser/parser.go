@@ -31,9 +31,9 @@ type parser struct {
 	errors      []*ParseError
 	pendingDual bool // set when the last parsed element was a DualDialogueChar dialogue
 
-	// openSong is the latest part of a song that reached an act or scene
-	// heading before its SONG END. The next body element starts a part that
-	// continues it.
+	// openSong is the latest part of a song that reached a scene heading
+	// before its SONG END. The next body element starts a part that continues
+	// it. An act heading or a top-level heading closes it.
 	openSong *ast.Song
 	// openSongStart is the range of the SONG marker that opened openSong.
 	openSongStart token.Range
@@ -542,6 +542,11 @@ func (p *parser) parseSectionInContext(level int, insideAct bool) *ast.Section {
 		case "dramatis personae", "cast of characters", "characters":
 			p.addError("top-level Dramatis Personae is a V1 pattern; move it under the owning # section as ## Dramatis Personae", headingTok.Range)
 		}
+	}
+
+	if kind == ast.SectionAct {
+		// A song does not run into another act.
+		p.closeOpenSong()
 	}
 
 	section := &ast.Section{
@@ -1228,8 +1233,8 @@ func (p *parser) parseSong() *ast.Song {
 	return song
 }
 
-// parseSongContinuation parses the part of an open song that follows an act
-// or scene heading, up to SONG END or the next heading.
+// parseSongContinuation parses the part of an open song that follows a scene
+// heading, up to SONG END or the next heading.
 func (p *parser) parseSongContinuation() *ast.Song {
 	prev, start := p.openSong, p.openSongStart
 	p.openSong = nil
@@ -1244,10 +1249,10 @@ func (p *parser) parseSongContinuation() *ast.Song {
 	return song
 }
 
-// parseSongContent collects a song's content until SONG END. At an act or
-// scene heading the song is left open, to carry on in the next section. At a
-// top-level heading or the end of the file it is unterminated; start is the
-// range of its SONG marker, where that error is reported.
+// parseSongContent collects a song's content until SONG END. At a scene
+// heading the song is left open, to carry on in the next section. At an act
+// heading, a top-level heading or the end of the file it is unterminated;
+// start is the range of its SONG marker, where that error is reported.
 func (p *parser) parseSongContent(song *ast.Song, start token.Range) {
 	p.skipBlanks()
 
@@ -1272,7 +1277,7 @@ func (p *parser) parseSongContent(song *ast.Song, start token.Range) {
 		endTok := p.advance()
 		song.SetEndRange(endTok.Range)
 		song.Range.End = endTok.Range.End
-	case p.atAny(token.HeadingH2, token.HeadingH3):
+	case p.atAny(token.HeadingH2, token.HeadingH3) && !p.atActHeading():
 		song.Continues = true
 		if n := len(song.Content); n > 0 {
 			song.Range.End = song.Content[n-1].NodeRange().End
@@ -1289,12 +1294,19 @@ func (p *parser) atSongBoundary() bool {
 	return p.atAny(token.SongEnd, token.EOF, token.HeadingH1, token.HeadingH2, token.HeadingH3)
 }
 
+// atActHeading reports whether the next token is a heading that starts an act.
+func (p *parser) atActHeading() bool {
+	return p.atAny(token.HeadingH2, token.HeadingH3) &&
+		inferSectionKind(p.peek().Literal, 2, false) == ast.SectionAct
+}
+
 // closeOpenSong reports a song still open where no section can continue it.
 func (p *parser) closeOpenSong() {
 	if p.openSong == nil {
 		return
 	}
 	p.addError("unterminated SONG block", p.openSongStart)
+	p.openSong.Continues = false
 	p.openSong = nil
 }
 

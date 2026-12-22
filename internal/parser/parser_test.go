@@ -1423,8 +1423,9 @@ Done.`
 	assert.True(t, ok)
 }
 
-func TestSongAcrossActs(t *testing.T) {
-	input := `# Play
+func TestSongDoesNotRunIntoNextAct(t *testing.T) {
+	tests := map[string]string{
+		"act heading ends the song's scene": `# Play
 
 ## ACT I
 
@@ -1439,24 +1440,67 @@ ALICE
 
 ### SCENE 1
 
+BOB
+Spoken.`,
+		"act heading follows an empty scene": `# Play
+
+## ACT I
+
+### SCENE 1
+
+SONG: Finale
+
 ALICE
-  Start of the next
+  End of the act
+
+### SCENE 2
+
+## ACT II
+
+### SCENE 1
+
+BOB
+Spoken.`,
+	}
+
+	for name, input := range tests {
+		t.Run(name, func(t *testing.T) {
+			doc, errs := Parse([]byte(input))
+			require.Len(t, errs, 1)
+			assert.Equal(t, "unterminated SONG block", errs[0].Message)
+			assert.Equal(t, 6, errs[0].Range.Start.Line, "reported at the SONG marker")
+
+			var songs []*ast.Song
+			ast.Walk(visitFunc(func(n ast.Node) {
+				if s, ok := n.(*ast.Song); ok {
+					songs = append(songs, s)
+				}
+			}), doc)
+			require.Len(t, songs, 1, "the next act does not continue the song")
+			assert.False(t, songs[0].Continues)
+		})
+	}
+}
+
+func TestSongAcrossH2Scenes(t *testing.T) {
+	input := `# Play
+
+## SCENE 1
+
+SONG 1
+
+ALICE
+  La
+
+## SCENE 2
+
+ALICE
+  La
 
 SONG END`
 
-	doc, errs := Parse([]byte(input))
-	require.Empty(t, errs)
-
-	var songs []*ast.Song
-	ast.Walk(visitFunc(func(n ast.Node) {
-		if s, ok := n.(*ast.Song); ok {
-			songs = append(songs, s)
-		}
-	}), doc)
-	require.Len(t, songs, 2)
-	assert.True(t, songs[0].Continues)
-	assert.True(t, songs[1].Continued)
-	assert.Equal(t, "Finale", songs[1].Title)
+	_, errs := Parse([]byte(input))
+	require.Empty(t, errs, "a ## heading that is a scene does not end the song")
 }
 
 func TestSongEndRightAfterHeading(t *testing.T) {

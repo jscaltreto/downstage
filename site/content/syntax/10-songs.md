@@ -22,4 +22,5 @@ and stage directions. Inside a song, lines indented as verse are sung and lines
 that are not indented are spoken.
 
 A song ends at `SONG END`, not at the end of its scene, so a number that plays
-across a scene change can carry on past the next act or scene heading.
+across a scene change can carry on past the next scene heading. It must end
+before the next act.
