@@ -156,7 +156,7 @@ func extractTokens(n ast.Node) []rawToken {
 		case v.Title != "":
 			header = "SONG: " + v.Title
 		}
-		if header != "" {
+		if header != "" && !v.Continued {
 			tokens = append(tokens, rawToken{
 				line:      v.Range.Start.Line,
 				startChar: v.Range.Start.Column,
